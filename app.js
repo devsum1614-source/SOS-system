@@ -28,6 +28,7 @@
     voiceListening: false,
     speechRec: null,
     lastKnownAlertIds: null,
+    geoWatchId: null,
   };
 
   // ==================== NOTIFICATION SOUND ====================
@@ -321,8 +322,16 @@
         switchPhoneTab("admin");
         showToast(`Logged in as Admin (${idVal}).`);
       } else {
-        switchPhoneTab("sos");
-        showToast(`Logged in (${idVal}).`);
+        const user = currentUser();
+        const hasContacts = Object.keys(user?.close_ones || {}).length > 0;
+        switchPhoneTab(hasContacts ? "sos" : "contacts");
+        captureSingleGps(4000);
+        syncDeviceBattery();
+        showToast(
+          hasContacts
+            ? `Logged in as ${user.name}.`
+            : `Welcome ${user?.name || ""}! Add at least one family or friend contact.`
+        );
       }
       resetRadarShield();
       setAuthView("login");
@@ -330,7 +339,7 @@
     }, 550);
   }
 
-  document.getElementById("login-form").addEventListener("submit", (e) => {
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     clearLoginErrors();
     const cfg = ROLE_CONFIG[state.loginRole];
@@ -357,14 +366,30 @@
     const btnText = document.getElementById("login-btn-text");
     btn.disabled = true;
     spinner.classList.remove("hidden");
-    btnText.textContent = "Logging in...";
+    btnText.textContent = "Verifying...";
 
-    setTimeout(() => {
-      btn.disabled = false;
-      spinner.classList.add("hidden");
-      btnText.textContent = cfg.btnText;
-      completeShieldLockIn(idVal);
-    }, 450);
+    const res = await apiPost("/api/auth/login", {
+      role: state.loginRole,
+      identifier: idVal,
+      password: pwVal,
+    });
+
+    btn.disabled = false;
+    spinner.classList.add("hidden");
+    btnText.textContent = cfg.btnText;
+
+    if (!res.ok) {
+      pwErr.textContent = res.error || "Invalid credentials.";
+      pwErr.classList.remove("hidden");
+      return;
+    }
+
+    state.db = res.db;
+    if (res.userId) {
+      state.currentUserId = res.userId;
+      localStorage.setItem("ws_current_user", res.userId);
+    }
+    completeShieldLockIn(idVal);
   });
 
   document.getElementById("toggle-reg-password-vis").addEventListener("click", () => {
@@ -431,22 +456,32 @@
     spinner.classList.remove("hidden");
     btnText.textContent = "Creating Account...";
 
-    const res = await apiPost("/api/auth/register", { name, phone, safe_pin: "2468" });
+    const res = await apiPost("/api/auth/register", {
+      name,
+      phone,
+      password: pw,
+      safe_pin: code.slice(0, 4) || "2468",
+    });
     btn.disabled = false;
     spinner.classList.add("hidden");
     btnText.textContent = "Create Account";
 
     if (res.ok) {
       state.db = res.db;
+      state.loginRole = "user";
       state.currentUserId = res.userId;
+      localStorage.setItem("ws_current_user", res.userId);
       completeShieldLockIn(phone);
-      showToast("Account created & logged in!");
+      showToast("Account created! Your Safe PIN is saved.");
     } else {
+      phoneErr.textContent = res.error || "Registration failed.";
+      phoneErr.classList.remove("hidden");
       showToast(res.error || "Registration failed.");
     }
   });
 
   document.getElementById("btn-logout").addEventListener("click", () => {
+    stopLiveLocationWatch();
     state.isLoggedIn = false;
     state.sessionRole = "user";
     localStorage.setItem("ws_logged_in", "false");
@@ -463,7 +498,86 @@
     document.getElementById("test-mode-banner").classList.toggle("hidden", !state.testMode);
   });
 
-  // ==================== 3-SECOND HOLD SOS ====================
+  // ==================== LIVE GPS & BATTERY TRACKING ====================
+  async function syncDeviceBattery() {
+    const user = currentUser();
+    if (!user || !navigator.getBattery) return;
+    try {
+      const bat = await navigator.getBattery();
+      const level = Math.round(bat.level * 100);
+      const res = await apiPost("/api/location", {
+        userId: user.userId,
+        battery_level: level,
+      });
+      if (res.ok) {
+        state.db = res.db;
+        renderAll();
+      }
+    } catch (_) {}
+  }
+
+  function captureSingleGps(timeoutMs = 5000) {
+    return new Promise((resolve) => {
+      const user = currentUser();
+      if (!user || !navigator.geolocation) {
+        resolve(null);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const payload = {
+            userId: user.userId,
+            latitude: Number(pos.coords.latitude.toFixed(6)),
+            longitude: Number(pos.coords.longitude.toFixed(6)),
+            accuracy: Math.round(pos.coords.accuracy || 15),
+            source: "Live Device GPS",
+          };
+          const res = await apiPost("/api/location", payload);
+          if (res.ok) {
+            state.db = res.db;
+            renderAll();
+          }
+          resolve(payload);
+        },
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 5000 }
+      );
+    });
+  }
+
+  function startLiveLocationWatch() {
+    if (state.geoWatchId !== null || !navigator.geolocation) return;
+    const user = currentUser();
+    if (!user) return;
+    state.geoWatchId = navigator.geolocation.watchPosition(
+      async (pos) => {
+        const u = currentUser();
+        if (!u) return;
+        const res = await apiPost("/api/location", {
+          userId: u.userId,
+          latitude: Number(pos.coords.latitude.toFixed(6)),
+          longitude: Number(pos.coords.longitude.toFixed(6)),
+          accuracy: Math.round(pos.coords.accuracy || 15),
+          source: "Live SOS GPS Watch",
+        });
+        if (res.ok) {
+          state.db = res.db;
+          renderAll();
+        }
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
+  }
+
+  function stopLiveLocationWatch() {
+    if (state.geoWatchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(state.geoWatchId);
+      state.geoWatchId = null;
+    }
+  }
+
+  // ==================== 2-SECOND HOLD SOS ====================
   const holdBtn = document.getElementById("sos-hold-btn");
   const ringFill = document.getElementById("sos-ring-fill");
   const holdHint = document.getElementById("sos-hold-hint");
@@ -473,7 +587,7 @@
     state.holdTimer = null;
     holdBtn.classList.remove("holding");
     ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE;
-    holdHint.textContent = "HOLD 3s";
+    holdHint.textContent = "HOLD 2s";
   }
 
   function startHold(e) {
@@ -491,7 +605,7 @@
 
       if (pct >= 1) {
         resetHoldUI();
-        startCancelWindow("3s_hold_button");
+        startCancelWindow("2s_hold_button");
       }
     }, 40);
   }
@@ -504,8 +618,31 @@
     });
   });
 
+  // Real Accelerometer Shake-to-SOS (3 rapid shakes within 2s)
+  let shakeTimestamps = [];
+  window.addEventListener("devicemotion", (event) => {
+    if (!state.isLoggedIn || state.sessionRole === "admin") return;
+    if (!state.db?.admin_features?.enable_shake_sos) return;
+    const acc = event.accelerationIncludingGravity;
+    if (!acc) return;
+    const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+    if (mag > 26) {
+      const now = Date.now();
+      shakeTimestamps = shakeTimestamps.filter((t) => now - t < 2000);
+      if (!shakeTimestamps.length || now - shakeTimestamps[shakeTimestamps.length - 1] > 300) {
+        shakeTimestamps.push(now);
+      }
+      if (shakeTimestamps.length >= 3) {
+        shakeTimestamps = [];
+        playNotificationSound("info");
+        startCancelWindow("shake_3x_gesture");
+      }
+    }
+  });
+
   // Cancel Window (3s before final backend dispatch)
   function startCancelWindow(triggerSource) {
+    if (state.isLoggedIn) switchPhoneTab("sos");
     clearInterval(state.cancelTimer);
     state.cancelSeconds = 3;
     const win = document.getElementById("cancel-window-card");
@@ -538,6 +675,9 @@
       showToast("Account is disabled by Admin.");
       return;
     }
+    switchPhoneTab("sos");
+    // Grab fresh GPS (up to 2.5s) before logging the alert
+    await captureSingleGps(2500);
     const res = await apiPost("/api/sos/trigger", {
       userId: user.userId,
       triggerSource,
@@ -545,12 +685,14 @@
     });
     if (res.ok) {
       state.db = res.db;
+      startLiveLocationWatch();
       renderAll();
       playNotificationSound("sos");
+      const count = res.alert.notifiedCount;
       showToast(
         state.testMode
-          ? `Test SOS sent (${triggerSource}) to ${res.alert.notifiedCount} contacts.`
-          : `LIVE SOS sent (${triggerSource}) to ${res.alert.notifiedCount} Close Ones!`
+          ? `Test SOS logged (${triggerSource}). Tap WhatsApp/SMS/Call below to test.`
+          : `LIVE SOS sent! Live GPS active. Tap Call, WhatsApp, or SMS for your ${count} contact(s).`
       );
     }
   }
@@ -560,10 +702,11 @@
     if (!user) return;
     const res = await apiPost("/api/sos/close", { userId: user.userId });
     if (res.ok) {
+      stopLiveLocationWatch();
       state.db = res.db;
       renderAll();
       playNotificationSound("safe");
-      showToast("Alert closed. Contacts informed you are safe.");
+      showToast("Alert closed. Live GPS watch stopped & contacts informed you are safe.");
     }
   });
 

@@ -1,5 +1,7 @@
+import hashlib
 import json
 import os
+import re
 import threading
 import time
 import uuid
@@ -14,6 +16,35 @@ DB_LOCK = threading.Lock()
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def normalize_phone(phone: str) -> str:
+    return re.sub(r"\D", "", str(phone or ""))
+
+
+def hash_password(password: str, salt: str | None = None) -> str:
+    s = salt or uuid.uuid4().hex[:16]
+    digest = hashlib.sha256(f"{s}:{password}".encode("utf-8")).hexdigest()
+    return f"{s}${digest}"
+
+
+def verify_password(password: str, stored: str | None, fallback_plain: str | None = None) -> bool:
+    if stored and "$" in stored:
+        salt, expected = stored.split("$", 1)
+        actual = hashlib.sha256(f"{salt}:{password}".encode("utf-8")).hexdigest()
+        return actual == expected
+    if fallback_plain is not None and password == fallback_plain:
+        return True
+    return False
+
+
+def sanitize_db(db: dict) -> dict:
+    clean = json.loads(json.dumps(db))
+    for u in (clean.get("all_user_info") or {}).values():
+        u.pop("password_hash", None)
+    for a in (clean.get("adminUsers") or {}).values():
+        a.pop("password_hash", None)
+    return clean
 
 
 def default_db() -> dict:
@@ -204,7 +235,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/bootstrap":
             db = load_db()
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
         if parsed.path == "/api/health":
             self._send_json(200, {"ok": True, "status": "healthy", "time": utc_now_iso()})
@@ -235,10 +266,22 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
             name = (body.get("name") or "").strip()
             phone = (body.get("phone") or "").strip()
             email = (body.get("email") or "").strip()
+            password = str(body.get("password") or "")
             safe_pin = (body.get("safe_pin") or "2468").strip()
             if not name or not phone:
                 self._send_json(400, {"ok": False, "error": "Name and phone are required."})
                 return
+            norm = normalize_phone(phone)
+            if len(norm) < 7 or len(norm) > 16:
+                self._send_json(400, {"ok": False, "error": "Enter a valid phone number (7-16 digits)."})
+                return
+            if len(password) < 4:
+                self._send_json(400, {"ok": False, "error": "Password must be at least 4 characters."})
+                return
+            for existing in db["all_user_info"].values():
+                if normalize_phone(existing.get("phone", "")) == norm:
+                    self._send_json(409, {"ok": False, "error": "This phone number is already registered. Please sign in."})
+                    return
             user_id = f"user_uid_{str(uuid.uuid4())[:6]}"
             db["all_user_info"][user_id] = {
                 "userId": user_id,
@@ -248,6 +291,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                 "role": "user",
                 "status": "active",
                 "safe_pin": safe_pin,
+                "password_hash": hash_password(password),
                 "createdAt": utc_now_iso(),
                 "close_ones": {},
                 "live_location": {
@@ -263,13 +307,91 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                     "locationSharing": True,
                     "smsFallback": True,
                     "audioEvidence": True,
-                    "smartwatchConnected": False,
-                    "smartwatchModel": "None",
+                    "voiceSosEnabled": True,
+                    "notificationSound": True,
                     "emergencyRegion": "India (112)",
                 },
             }
             save_db(db)
-            self._send_json(200, {"ok": True, "userId": user_id, "db": db})
+            self._send_json(200, {"ok": True, "userId": user_id, "role": "user", "db": sanitize_db(db)})
+            return
+
+        if path == "/api/auth/login":
+            role = (body.get("role") or "user").strip().lower()
+            identifier = (body.get("identifier") or body.get("phone") or "").strip()
+            password = str(body.get("password") or "")
+            if not identifier or not password:
+                self._send_json(400, {"ok": False, "error": "Credentials are required."})
+                return
+
+            if role == "admin":
+                ident_low = identifier.lower()
+                matched_admin = None
+                for adm in (db.get("adminUsers") or {}).values():
+                    candidates = {
+                        str(adm.get("adminId", "")).lower(),
+                        str(adm.get("email", "")).lower(),
+                        str(adm.get("username", "")).lower(),
+                        "admin",
+                    }
+                    if ident_low in candidates:
+                        matched_admin = adm
+                        break
+                if not matched_admin:
+                    self._send_json(401, {"ok": False, "error": "Invalid admin username."})
+                    return
+                if not verify_password(password, matched_admin.get("password_hash"), fallback_plain="admin123"):
+                    self._send_json(401, {"ok": False, "error": "Invalid admin password."})
+                    return
+                if not matched_admin.get("password_hash"):
+                    matched_admin["password_hash"] = hash_password(password)
+                    save_db(db)
+                self._send_json(200, {"ok": True, "role": "admin", "adminId": matched_admin["adminId"], "db": sanitize_db(db)})
+                return
+
+            norm = normalize_phone(identifier)
+            matched_user = None
+            for u in db["all_user_info"].values():
+                if normalize_phone(u.get("phone", "")) == norm:
+                    matched_user = u
+                    break
+            if not matched_user:
+                self._send_json(401, {"ok": False, "error": "No account found with this phone number. Please register first."})
+                return
+            if matched_user.get("status") == "disabled":
+                self._send_json(403, {"ok": False, "error": "This account has been disabled by Admin."})
+                return
+            if not verify_password(password, matched_user.get("password_hash"), fallback_plain=matched_user.get("safe_pin")):
+                self._send_json(401, {"ok": False, "error": "Incorrect password. Try again or use Forgot Password."})
+                return
+            if not matched_user.get("password_hash"):
+                matched_user["password_hash"] = hash_password(password)
+                save_db(db)
+            self._send_json(200, {"ok": True, "role": "user", "userId": matched_user["userId"], "db": sanitize_db(db)})
+            return
+
+        if path == "/api/auth/reset-password":
+            phone = (body.get("phone") or "").strip()
+            safe_pin = (body.get("safe_pin") or "").strip()
+            new_password = str(body.get("new_password") or "")
+            if len(new_password) < 4:
+                self._send_json(400, {"ok": False, "error": "New password must be at least 4 characters."})
+                return
+            norm = normalize_phone(phone)
+            matched_user = None
+            for u in db["all_user_info"].values():
+                if normalize_phone(u.get("phone", "")) == norm:
+                    matched_user = u
+                    break
+            if not matched_user:
+                self._send_json(404, {"ok": False, "error": "No account found for this phone number."})
+                return
+            if matched_user.get("safe_pin") != safe_pin:
+                self._send_json(401, {"ok": False, "error": "Invalid Safe PIN."})
+                return
+            matched_user["password_hash"] = hash_password(new_password)
+            save_db(db)
+            self._send_json(200, {"ok": True, "message": "Password updated successfully."})
             return
 
         if path == "/api/contacts/save":
@@ -298,7 +420,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                 "verified": True,
             }
             save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/contacts/delete":
@@ -308,7 +430,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
             if user and contact_id in user["close_ones"]:
                 del user["close_ones"][contact_id]
                 save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/location":
@@ -329,8 +451,16 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
             if "source" in body:
                 loc["source"] = str(body["source"])
             loc["capturedAt"] = utc_now_iso()
+            for a in db.get("sosAlerts", []):
+                if a.get("userId") == user_id and a.get("status") != "closed":
+                    a["location"] = {
+                        "latitude": loc["latitude"],
+                        "longitude": loc["longitude"],
+                        "accuracy": loc.get("accuracy", 15),
+                        "capturedAt": loc["capturedAt"],
+                    }
             save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/settings":
@@ -342,7 +472,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
             for key, val in (body.get("settings") or {}).items():
                 user["settings"][key] = val
             save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/sos/trigger":
@@ -395,7 +525,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                 )
 
             save_db(db)
-            self._send_json(200, {"ok": True, "alert": alert_record, "db": db})
+            self._send_json(200, {"ok": True, "alert": alert_record, "db": sanitize_db(db)})
             return
 
         if path == "/api/sos/close":
@@ -411,7 +541,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                     a["status"] = "closed"
                     a["endedAt"] = utc_now_iso()
             save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/reports/create":
@@ -434,7 +564,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
             }
             db["app_reports"].insert(0, report)
             save_db(db)
-            self._send_json(200, {"ok": True, "report": report, "db": db})
+            self._send_json(200, {"ok": True, "report": report, "db": sanitize_db(db)})
             return
 
         if path == "/api/admin/features":
@@ -453,7 +583,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                 },
             )
             save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/admin/user-status":
@@ -473,7 +603,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                     },
                 )
                 save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         if path == "/api/admin/report-status":
@@ -495,7 +625,7 @@ class SOSAppHandler(SimpleHTTPRequestHandler):
                     )
                     break
             save_db(db)
-            self._send_json(200, {"ok": True, "db": db})
+            self._send_json(200, {"ok": True, "db": sanitize_db(db)})
             return
 
         self._send_json(404, {"ok": False, "error": f"Unknown endpoint: {path}"})
