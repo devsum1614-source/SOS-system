@@ -1,0 +1,309 @@
+{
+  "all_user_info": {
+    "user_uid_101": {
+      "userId": "user_uid_101",
+      "name": "Ramya Bai M",
+      "phone": "+919876543210",
+      "email": "ramya.4km24cd027@kit.edu",
+      "role": "user",
+      "status": "active",
+      "safe_pin": "2468",
+      "createdAt": "2026-12-01T09:00:00Z",
+      "close_ones": {
+        "c1": {
+          "contactId": "c1",
+          "name": "Mom",
+          "phone": "+919876543211",
+          "relation": "Family",
+          "primary_call": true,
+          "verified": true
+        },
+        "c2": {
+          "contactId": "c2",
+          "name": "Dad",
+          "phone": "+919876543212",
+          "relation": "Family",
+          "primary_call": false,
+          "verified": true
+        },
+        "c3": {
+          "contactId": "c3",
+          "name": "Danya Seetharam",
+          "phone": "+919876543213",
+          "relation": "Friend",
+          "primary_call": false,
+          "verified": true
+        }
+      },
+      "live_location": {
+        "latitude": 12.9141,
+        "longitude": 74.856,
+        "accuracy": 12,
+        "battery_level": 82,
+        "sos_active": false,
+        "capturedAt": "2026-12-18T17:52:05.205094+00:00",
+        "source": "GPS (Neerumarga, Mangalore)"
+      },
+      "settings": {
+        "locationSharing": true,
+        "smsFallback": true,
+        "audioEvidence": true,
+        "smartwatchConnected": true,
+        "smartwatchModel": "boAt Wave Call (Bluetooth HID)",
+        "emergencyRegion": "India (112)",
+        "voiceSosEnabled": true,
+        "notificationSound": true
+      }
+    },
+    "user_uid_102": {
+      "userId": "user_uid_102",
+      "name": "Danya Seetharam Agerb",
+      "phone": "+919876543299",
+      "email": "danya.4kmcd08@kit.edu",
+      "role": "user",
+      "status": "active",
+      "safe_pin": "1357",
+      "createdAt": "2026-12-02T10:30:00Z",
+      "close_ones": {
+        "c1": {
+          "contactId": "c1",
+          "name": "Guardian",
+          "phone": "+919876543288",
+          "relation": "Family",
+          "primary_call": true,
+          "verified": true
+        }
+      },
+      "live_location": {
+        "latitude": 12.9172,
+        "longitude": 74.8595,
+        "accuracy": 18,
+        "battery_level": 76,
+        "sos_active": false,
+        "capturedAt": "2026-12-16T08:45:47.351536+00:00",
+        "source": "GPS (Mangalore)"
+      },
+      "settings": {
+        "locationSharing": true,
+        "smsFallback": true,
+        "audioEvidence": false,
+        "smartwatchConnected": false,
+        "smartwatchModel": "None",
+        "emergencyRegion": "India (112)",
+        "voiceSosEnabled": true,
+        "notificationSound": true
+      }
+    }
+  },
+  "sosAlerts": [
+    {
+      "alertId": "alert_b756be",
+      "userId": "user_uid_101",
+      "userName": "Ramya Bai M",
+      "triggerSource": "shake_3x_gesture",
+      "isTest": true,
+      "status": "closed",
+      "startedAt": "2026-12-18T17:52:05.205094+00:00",
+      "endedAt": "2026-12-18T17:53:05.728320+00:00",
+      "location": {
+        "latitude": 12.9141,
+        "longitude": 74.856,
+        "accuracy": 12,
+        "capturedAt": "2026-12-18T17:52:05.205094+00:00"
+      },
+      "notifiedCount": 3
+    },
+    {
+      "alertId": "alert_59ec51",
+      "userId": "user_uid_101",
+      "userName": "Ramya Bai M",
+      "triggerSource": "3s_hold_button",
+      "isTest": false,
+      "status": "closed",
+      "startedAt": "2026-12-18T17:21:28.584519+00:00",
+      "endedAt": "2026-12-18T17:53:05.728320+00:00",
+      "location": {
+        "latitude": 12.9141,
+        "longitude": 74.856,
+        "accuracy": 12,
+        "capturedAt": "2026-12-18T17:21:28.584519+00:00"
+      },
+      "notifiedCount": 3
+    },
+    {
+      "alertId": "alert_1ba64c",
+      "userId": "user_uid_101",
+      "userName": "Ramya Bai M",
+      "triggerSource": "3s_hold_button",
+      "isTest": false,
+      "status": "closed",
+      "startedAt": "2026-12-16T08:47:40.495939+00:00",
+      "endedAt": "2026-12-18T17:53:05.728320+00:00",
+      "location": {
+        "latitude": 12.9141,
+        "longitude": 74.856,
+        "accuracy": 12,
+        "capturedAt": "2026-12-16T08:47:40.495939+00:00"
+      },
+      "notifiedCount": 3
+    }
+  ],
+  "notificationLogs": [
+    {
+      "logId": "notif_1b2f1f",
+      "alertId": "alert_b756be",
+      "recipientName": "Danya Seetharam",
+      "recipientPhone": "+919876543213",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "test_sent",
+      "sentAt": "2026-12-18T17:52:05.205094+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_b91874",
+      "alertId": "alert_b756be",
+      "recipientName": "Dad",
+      "recipientPhone": "+919876543212",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "test_sent",
+      "sentAt": "2026-12-18T17:52:05.205094+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_fa3ab9",
+      "alertId": "alert_b756be",
+      "recipientName": "Mom",
+      "recipientPhone": "+919876543211",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "test_sent",
+      "sentAt": "2026-12-18T17:52:05.205094+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_b5bbe1",
+      "alertId": "alert_59ec51",
+      "recipientName": "Danya Seetharam",
+      "recipientPhone": "+919876543213",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "sent",
+      "sentAt": "2026-12-18T17:21:28.584519+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_1495e8",
+      "alertId": "alert_59ec51",
+      "recipientName": "Dad",
+      "recipientPhone": "+919876543212",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "sent",
+      "sentAt": "2026-12-18T17:21:28.584519+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_d0898e",
+      "alertId": "alert_59ec51",
+      "recipientName": "Mom",
+      "recipientPhone": "+919876543211",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "sent",
+      "sentAt": "2026-12-18T17:21:28.584519+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_9d419a",
+      "alertId": "alert_1ba64c",
+      "recipientName": "Danya Seetharam",
+      "recipientPhone": "+919876543213",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "sent",
+      "sentAt": "2026-12-16T08:47:40.495939+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_8293ca",
+      "alertId": "alert_1ba64c",
+      "recipientName": "Dad",
+      "recipientPhone": "+919876543212",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "sent",
+      "sentAt": "2026-12-16T08:47:40.495939+00:00",
+      "failureCode": null
+    },
+    {
+      "logId": "notif_6c8036",
+      "alertId": "alert_1ba64c",
+      "recipientName": "Mom",
+      "recipientPhone": "+919876543211",
+      "destinationType": "FCM + SMS Fallback",
+      "status": "sent",
+      "sentAt": "2026-12-16T08:47:40.495939+00:00",
+      "failureCode": null
+    }
+  ],
+  "app_reports": [
+    {
+      "reportId": "rep_01",
+      "user_id": "user_uid_101",
+      "user_name": "Ramya Bai M",
+      "lat": 12.9141,
+      "lng": 74.856,
+      "note": "Unsafe street lighting near bus stop",
+      "status": "open",
+      "createdAt": "2026-12-15T18:45:00Z"
+    }
+  ],
+  "admin_features": {
+    "police_helpline": "112",
+    "enable_smartwatch_trigger": true,
+    "enable_shake_sos": true,
+    "enable_fake_call": true,
+    "enable_safe_walk": true,
+    "enable_audio_evidence": true
+  },
+  "adminUsers": {
+    "admin_01": {
+      "adminId": "admin_01",
+      "name": "Ashwani Mam (Faculty Guide)",
+      "email": "admin@kit.edu",
+      "role": "super_admin",
+      "status": "active"
+    }
+  },
+  "auditLogs": [
+    {
+      "logId": "audit_e60072",
+      "adminId": "admin_01",
+      "action": "UPDATE_FEATURE_FLAGS",
+      "targetId": "enable_shake_sos",
+      "timestamp": "2026-12-18T17:23:57.508178+00:00"
+    },
+    {
+      "logId": "audit_a5cacd",
+      "adminId": "admin_01",
+      "action": "UPDATE_FEATURE_FLAGS",
+      "targetId": "enable_shake_sos",
+      "timestamp": "2026-12-18T17:23:56.349625+00:00"
+    },
+    {
+      "logId": "audit_26309d",
+      "adminId": "admin_01",
+      "action": "SET_USER_ACTIVE",
+      "targetId": "user_uid_101",
+      "timestamp": "2026-12-16T08:47:03.408563+00:00"
+    },
+    {
+      "logId": "audit_552905",
+      "adminId": "admin_01",
+      "action": "SET_USER_DISABLED",
+      "targetId": "user_uid_101",
+      "timestamp": "2026-12-16T08:47:02.199481+00:00"
+    },
+    {
+      "logId": "audit_01",
+      "adminId": "admin_01",
+      "action": "INITIALIZE_FEATURE_FLAGS",
+      "targetId": "admin_features",
+      "timestamp": "2026-12-16T08:00:00Z"
+    }
+  ]
+}

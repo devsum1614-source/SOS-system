@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SAFELINK" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>SAFELINK &mdash; Women Safety Alert System</title>
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body>
+  <!-- Top Workspace Header -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">SOS</div>
+      <div>
+        <h1>SAFELINK &mdash; Women Safety Alert System</h1>
+        <p class="subtitle">Mobile Emergency SOS App &middot; Family &amp; Friends Alerting + Admin Portal</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <nav class="mode-switcher" aria-label="View Mode">
+        <button class="mode-btn active" data-mode="split">Split View (User + Admin)</button>
+        <button class="mode-btn" data-mode="user">User Mobile App</button>
+        <button class="mode-btn" data-mode="admin">Admin Portal</button>
+      </nav>
+
+      <button id="btn-install-app" class="theme-toggle-btn hidden" type="button" aria-label="Install SAFELINK App">
+        <span>&#8681;</span>
+        <span>Install App</span>
+      </button>
+
+      <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Switch between Light and Dark mode">
+        <span id="theme-toggle-icon">&#9728;</span>
+        <span id="theme-toggle-label">Light Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace mode-split" id="workspace">
+    <!-- ==================== USER MOBILE APP ==================== -->
+    <section class="panel-user" aria-label="User Mobile Application">
+      <div class="phone-frame">
+        <!-- Phone Status Bar -->
+        <div class="phone-status-bar">
+          <span id="phone-clock">14:15</span>
+          <div class="phone-status-icons">
+            <span id="status-gps-badge" class="mini-pill ok">GPS Ready</span>
+            <span id="status-battery-badge" class="mini-pill">82%</span>
+          </div>
+        </div>
+
+        <!-- Auth Screen (Native Mobile Emergency Safety Login) -->
+        <div id="auth-screen" class="auth-screen hidden">
+          <!-- Top Hero Canvas (Top ~38%) -->
+          <div class="hero-canvas" id="hero-canvas">
+            <div class="hero-grid-bg"></div>
+
+            <button id="app-theme-toggle-btn" class="app-screen-theme-btn" type="button" aria-label="Toggle Light/Dark mode" title="Switch Light / Dark Mode">
+              <span id="app-theme-icon">&#9728;</span>
+              <span id="app-theme-label">Light</span>
+            </button>
+
+            <div class="readiness-pill">
+              <span class="emerald-blink-dot"></span>
+              <span>112 &amp; GPS Emergency Ready</span>
+            </div>
+
+            <div class="radar-shield-wrap" id="radar-shield-wrap">
+              <span class="radar-ring ring-1"></span>
+              <span class="radar-ring ring-2"></span>
+              <div class="radar-shield-core" id="radar-shield-core">
+                <!-- Crimson SOS Shield Icon -->
+                <svg id="shield-sos-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="M12 8v4"></path>
+                  <path d="M12 16h.01"></path>
+                </svg>
+                <!-- Emerald Lock-In Checkmark Icon -->
+                <svg id="shield-check-svg" class="hidden" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="hero-status-caption" id="hero-status-caption">LIVE BEACON STANDBY</div>
+          </div>
+
+          <!-- Docked Bottom Sheet -->
+          <div class="bottom-sheet role-user" id="bottom-sheet">
+            <div class="sheet-handle"></div>
+
+            <div class="sheet-header">
+              <h2>Activate Personal Protection</h2>
+              <p>Sign in with your phone number to link SOS alerts &amp; live location.</p>
+            </div>
+
+            <!-- 2-Tab Segmented Role Switcher: User | Admin -->
+            <div class="role-segmented two-tabs" role="tablist" aria-label="Select Portal Role">
+              <div class="role-pill-slider" id="role-pill-slider"></div>
+              <button type="button" class="role-tab active" data-role="user" role="tab" aria-selected="true">User</button>
+              <button type="button" class="role-tab" data-role="admin" role="tab" aria-selected="false">Admin</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="glass-form" novalidate>
+              <div class="floating-field crimson-glow-field">
+                <input id="login-id-input" type="tel" inputmode="tel" placeholder=" " autocomplete="username" required />
+                <label id="login-id-label" for="login-id-input">Phone Number</label>
+                <div class="field-error hidden" id="login-id-error"></div>
+              </div>
+
+              <div class="floating-field password-field crimson-glow-field">
+                <input id="login-password-input" type="password" placeholder=" " autocomplete="current-password" required />
+                <label for="login-password-input">Password</label>
+                <button type="button" id="toggle-password-vis" class="eye-toggle" aria-label="Show password">
+                  <svg id="eye-icon-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg id="eye-icon-closed" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+                <div class="field-error hidden" id="login-pass-error"></div>
+              </div>
+
+              <div class="secondary-actions">
+                <label class="remember-me">
+                  <input type="checkbox" id="remember-me-checkbox" checked />
+                  <span>Remember Me</span>
+                </label>
+                <button type="button" id="btn-forgot-password" class="link-btn">Forgot Password?</button>
+              </div>
+
+              <button type="submit" id="login-submit-btn" class="btn-role-primary full">
+                <span class="btn-spinner hidden" id="login-spinner" aria-hidden="true"></span>
+                <span id="login-btn-text">Login</span>
+              </button>
+
+              <div class="auth-footer-right">
+                <button type="button" id="btn-show-register" class="link-btn">New Register &rarr;</button>
+              </div>
+            </form>
+
+            <!-- Forgot Password Inline View (Hidden until clicked) -->
+            <form id="forgot-form" class="glass-form hidden" novalidate>
+              <p class="small-muted">Enter your <strong id="forgot-id-type">Phone Number</strong> to receive a password reset OTP.</p>
+              <div class="floating-field crimson-glow-field">
+                <input id="forgot-id-input" type="tel" inputmode="tel" placeholder=" " required />
+                <label for="forgot-id-input">Phone Number</label>
+                <div class="field-error hidden" id="forgot-id-error"></div>
+              </div>
+              <button type="submit" class="btn-role-primary full">Send Reset OTP</button>
+              <div class="auth-footer-right">
+                <button type="button" id="btn-back-to-login" class="link-btn">Back to Login</button>
+              </div>
+            </form>
+
+            <!-- New Register View (Hidden until clicked) -->
+            <form id="register-form" class="glass-form hidden" novalidate>
+              <div class="floating-field crimson-glow-field">
+                <input id="reg-name" type="text" placeholder=" " required />
+                <label for="reg-name">Full Name</label>
+                <div class="field-error hidden" id="reg-name-error"></div>
+              </div>
+
+              <div class="send-code-row">
+                <div class="floating-field crimson-glow-field">
+                  <input id="reg-phone" type="tel" inputmode="tel" placeholder=" " required />
+                  <label for="reg-phone">Phone Number</label>
+                  <div class="field-error hidden" id="reg-phone-error"></div>
+                </div>
+                <button type="button" id="btn-reg-send-code" class="btn-send-code">Send Code</button>
+              </div>
+
+              <div class="floating-field crimson-glow-field">
+                <input id="reg-code" type="text" inputmode="numeric" maxlength="6" placeholder=" " required />
+                <label for="reg-code">Verification Code</label>
+                <div class="field-error hidden" id="reg-code-error"></div>
+              </div>
+
+              <div class="floating-field password-field crimson-glow-field">
+                <input id="reg-password" type="password" placeholder=" " required />
+                <label for="reg-password">Password</label>
+                <button type="button" id="toggle-reg-password-vis" class="eye-toggle" aria-label="Show password">
+                  <svg id="reg-eye-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg id="reg-eye-closed" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+                <div class="field-error hidden" id="reg-pass-error"></div>
+              </div>
+
+              <button type="submit" id="reg-submit-btn" class="btn-role-primary full">
+                <span class="btn-spinner hidden" id="reg-spinner" aria-hidden="true"></span>
+                <span id="reg-btn-text">Create Account</span>
+              </button>
+              <div class="auth-footer-right">
+                <button type="button" id="btn-reg-back-login" class="link-btn">Back to Login</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Authenticated App Shell -->
+        <div id="app-shell" class="phone-shell">
+          <!-- App Top Header -->
+          <div class="app-header">
+            <div>
+              <div class="app-user-name" id="header-user-name">Ramya Bai M</div>
+              <div class="app-user-meta" id="header-user-meta">Neerumarga, Mangalore &middot; 112</div>
+            </div>
+            <div class="row-gap">
+              <button id="inapp-theme-toggle-btn" class="inapp-theme-btn" type="button" aria-label="Toggle Light/Dark mode" title="Switch Light / Dark Mode">
+                <span id="inapp-theme-icon">&#9728;</span>
+                <span id="inapp-theme-label">Light</span>
+              </button>
+              <label class="test-mode-toggle" title="Separate Test-Alert Mode">
+                <input type="checkbox" id="test-mode-checkbox" />
+                <span>Test Mode</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="test-mode-banner" class="test-banner hidden">
+            TEST-ALERT MODE ACTIVE &mdash; Alerts are marked as test and do not trigger live emergency dispatch.
+          </div>
+
+          <!-- Scrollable Content Area -->
+          <div class="phone-content">
+            <!-- TAB 1: SOS HUB -->
+            <div id="tab-sos" class="tab-view active">
+              <!-- Active SOS Card (Shown when an alert is active or recently sent) -->
+              <div id="active-sos-card" class="active-sos-card hidden">
+                <div class="sos-card-top">
+                  <span class="pulse-dot"></span>
+                  <div>
+                    <strong id="sos-state-label">SOS ALERT SENT</strong>
+                    <div id="sos-state-sub" class="small-muted">Delivered to 3 Close Ones</div>
+                  </div>
+                  <span id="sos-badge-type" class="badge danger">LIVE</span>
+                </div>
+
+                <div class="sos-pipeline">
+                  <span class="pipe-step done" id="pipe-prep">Preparing</span>
+                  <span class="pipe-step done" id="pipe-pend">Pending</span>
+                  <span class="pipe-step done" id="pipe-sent">Sent</span>
+                  <span class="pipe-step" id="pipe-close">Closed</span>
+                </div>
+
+                <div class="sos-location-box">
+                  <div><strong>Captured Location:</strong> <span id="sos-loc-coords">12.9141, 74.8560</span></div>
+                  <div class="small-muted" id="sos-loc-meta">Accuracy: &plusmn;12m &middot; Just now</div>
+                </div>
+
+                <div class="call-actions-grid">
+                  <button id="btn-call-primary" class="btn call-btn">
+                    Call <span id="primary-contact-label">Mom</span>
+                  </button>
+                  <button id="btn-call-police" class="btn police-btn">
+                    Call Police (<span id="police-number-label">112</span>)
+                  </button>
+                </div>
+
+                <div class="call-actions-grid mt-6">
+                  <button id="btn-active-whatsapp" class="btn primary">
+                    WhatsApp SOS
+                  </button>
+                  <button id="btn-active-sms" class="btn outline">
+                    Send Quick SMS
+                  </button>
+                </div>
+
+                <div class="call-actions-grid mt-6">
+                  <button id="btn-share-sos-msg" class="btn outline">
+                    Share SOS
+                  </button>
+                  <button id="btn-copy-sos-msg" class="btn outline">
+                    Copy Message
+                  </button>
+                </div>
+
+                <div id="sos-dispatch-list" class="history-list mt-8"></div>
+
+                <button id="btn-close-sos" class="btn safe-close-btn full mt-8">
+                  Mark Safe &amp; Close Alert
+                </button>
+              </div>
+
+              <!-- 2-Second Hold SOS Button -->
+              <div class="sos-center-stage" id="sos-center-stage">
+                <div class="sos-ring-wrapper">
+                  <svg class="sos-progress-ring" viewBox="0 0 200 200">
+                    <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+                    <circle class="ring-fill" id="sos-ring-fill" cx="100" cy="100" r="88"></circle>
+                  </svg>
+                  <button id="sos-hold-btn" class="sos-button" aria-label="Press and hold for 2 seconds to send SOS">
+                    <span class="sos-big-text">SOS</span>
+                    <span class="sos-sub-text" id="sos-hold-hint">HOLD 2s</span>
+                  </button>
+                </div>
+                <p class="sos-instruction">
+                  Press &amp; hold for <strong>2 seconds</strong> to alert Family &amp; Friends with live GPS.
+                </p>
+              </div>
+
+              <!-- SAFELINK Quick Actions (Call Primary, Quick SMS, WhatsApp Share, Acoustic Alarm) -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Quick Emergency Actions</h3>
+                  <span class="small-muted">Direct Send</span>
+                </div>
+                <div class="trigger-grid">
+                  <button id="btn-quick-call" class="btn call-btn">Call Primary</button>
+                  <button id="btn-quick-sms" class="btn outline">Quick SMS</button>
+                  <button id="btn-quick-whatsapp" class="btn primary">WhatsApp Share</button>
+                  <button id="btn-quick-share" class="btn outline">Share SOS</button>
+                </div>
+              </div>
+
+              <!-- Accidental Trigger Cancel Window -->
+              <div id="cancel-window-card" class="cancel-window hidden">
+                <div>
+                  <strong>Sending SOS in <span id="cancel-countdown">3</span>s...</strong>
+                  <p class="small-muted">Tap Cancel if triggered accidentally.</p>
+                </div>
+                <button id="btn-cancel-sos-window" class="btn danger">CANCEL SOS</button>
+              </div>
+
+              <!-- Live GPS & Map Preview -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Live GPS &amp; Map Preview</h3>
+                  <button id="btn-refresh-gps" class="btn-link">Refresh GPS</button>
+                </div>
+                <div class="mini-map" id="mini-map">
+                  <div class="map-grid"></div>
+                  <div class="map-pin">
+                    <div class="pin-pulse"></div>
+                    <div class="pin-core"></div>
+                  </div>
+                  <div class="map-overlay-info">
+                    <span id="map-coords-text">12.9141&deg; N, 74.8560&deg; E</span>
+                    <span id="map-accuracy-text">&plusmn;12m accuracy</span>
+                  </div>
+                </div>
+                <div class="gps-meta-row">
+                  <span id="gps-timestamp">Updated: Just now</span>
+                  <a id="maps-external-link" href="https://maps.google.com/?q=12.9141,74.8560" target="_blank" rel="noopener">Open in Maps &nearr;</a>
+                </div>
+              </div>
+
+              <!-- Hardware & Gesture Trigger Simulators -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Multi-Trigger Inputs</h3>
+                  <span class="small-muted">Hands-free</span>
+                </div>
+                <div class="trigger-grid">
+                  <button id="btn-sim-shake" class="btn outline">
+                    Shake-to-SOS (3x)
+                  </button>
+                  <button id="btn-quick-voice-sos" class="btn outline">
+                    Voice SOS (Mic)
+                  </button>
+                </div>
+                <p id="trigger-flag-note" class="small-muted mt-6"></p>
+              </div>
+            </div>
+
+            <!-- TAB 2: SAFETY TOOLS -->
+            <div id="tab-tools" class="tab-view">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Fake Incoming Call Escape</h3>
+                  <span class="badge info" id="badge-fake-call">Enabled</span>
+                </div>
+                <p class="small-muted">Triggers a realistic ringing call screen after 5 seconds to help you exit unsafe situations.</p>
+                <div class="row-gap mt-8">
+                  <select id="fake-caller-select">
+                    <option value="Dad">Dad Calling</option>
+                    <option value="Mom">Mom Calling</option>
+                    <option value="Sister">Sister Calling</option>
+                  </select>
+                  <button id="btn-fake-call" class="btn primary">Start 5s Timer</button>
+                </div>
+                <div id="fake-call-countdown" class="small-muted mt-6 hidden"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Safe Walk PIN Timer</h3>
+                  <span class="badge info" id="safe-walk-status">Idle</span>
+                </div>
+                <p class="small-muted">Auto-triggers SOS if timer expires without entering your Safe PIN (<code id="display-safe-pin">2468</code>).</p>
+                <div id="safe-walk-setup" class="row-gap mt-8">
+                  <select id="safe-walk-duration">
+                    <option value="10">10 sec (Quick Demo)</option>
+                    <option value="300">5 minutes</option>
+                    <option value="900">15 minutes</option>
+                  </select>
+                  <button id="btn-start-safewalk" class="btn primary">Start Walk</button>
+                </div>
+                <div id="safe-walk-active" class="hidden mt-8">
+                  <div class="safewalk-timer-display" id="safewalk-timer-display">00:10</div>
+                  <div class="row-gap mt-6">
+                    <input id="safewalk-pin-input" type="password" maxlength="4" placeholder="Enter PIN" />
+                    <button id="btn-disarm-safewalk" class="btn safe-close-btn">I'm Safe</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Loud Deterrent Siren &amp; 15s Audio</h3>
+                  <span class="badge warning" id="siren-status">Ready</span>
+                </div>
+                <p class="small-muted">Sounds an emergency alarm while capturing a 15-second ambient audio evidence clip.</p>
+                <div class="row-gap mt-8">
+                  <button id="btn-toggle-siren" class="btn danger full">Activate Siren + 15s Audio</button>
+                </div>
+                <div id="audio-capture-bar" class="progress-bar hidden mt-8">
+                  <div id="audio-capture-fill" class="progress-fill"></div>
+                </div>
+                <div id="audio-capture-text" class="small-muted mt-6 hidden"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Voice SOS (Hands-Free)</h3>
+                  <span class="badge info" id="voice-sos-badge">Standby</span>
+                </div>
+                <p class="small-muted">Listens for keywords (<strong>"help"</strong>, <strong>"sos"</strong>, <strong>"emergency"</strong>, <strong>"bachao"</strong>, <strong>"save me"</strong>) to trigger SOS hands-free.</p>
+                <div class="row-gap mt-8">
+                  <button id="btn-toggle-voice-sos" class="btn primary">Start Voice Listener</button>
+                  <button id="btn-sim-voice-sos" class="btn outline">Simulate "Help!"</button>
+                </div>
+                <div id="voice-sos-transcript" class="small-muted mt-6 hidden"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Low-Battery Auto-Ping (5%)</h3>
+                </div>
+                <p class="small-muted">Simulates battery dropping to 5% and sending your final GPS coordinates via SMS.</p>
+                <button id="btn-sim-lowbat" class="btn outline full mt-8">Simulate 5% Battery Ping</button>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Nearby Help Finder</h3>
+                </div>
+                <div class="trigger-grid mt-6">
+                  <a class="btn outline text-center" href="https://www.google.com/maps/search/police+station+near+me" target="_blank" rel="noopener">Police Stations &nearr;</a>
+                  <a class="btn outline text-center" href="https://www.google.com/maps/search/hospital+near+me" target="_blank" rel="noopener">Hospitals &nearr;</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: CLOSE ONES & REPORTS -->
+            <div id="tab-contacts" class="tab-view">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Trusted Close Ones</h3>
+                  <span class="small-muted" id="contacts-count-label">0 contacts</span>
+                </div>
+                <div id="contacts-list" class="contacts-list"></div>
+
+                <form id="add-contact-form" class="mini-form mt-8">
+                  <h4>Add Emergency Contact</h4>
+                  <input id="contact-name" type="text" placeholder="Name (e.g., Aunt Meera)" required />
+                  <input id="contact-phone" type="tel" placeholder="Phone (+91...)" required />
+                  <div class="row-gap">
+                    <select id="contact-relation">
+                      <option value="Family">Family</option>
+                      <option value="Friend">Friend</option>
+                      <option value="Neighbor">Neighbor</option>
+                    </select>
+                    <label class="checkbox-inline">
+                      <input type="checkbox" id="contact-primary" />
+                      <span>Primary Call</span>
+                    </label>
+                  </div>
+                  <button type="submit" class="btn primary full">Save Contact</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Submit Safety / Incident Report</h3>
+                </div>
+                <p class="small-muted">Reports are tagged with your current GPS and sent to the Admin Dashboard.</p>
+                <form id="incident-report-form" class="mini-form mt-6">
+                  <textarea id="report-note" rows="2" placeholder="Describe unsafe area, street lighting, or incident..." required></textarea>
+                  <button type="submit" class="btn outline full">Submit GPS-Tagged Report</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- TAB 4: SETTINGS & PERMISSIONS -->
+            <div id="tab-settings" class="tab-view">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Android Runtime Permissions</h3>
+                </div>
+                <div class="permission-list">
+                  <div class="perm-item">
+                    <div>
+                      <strong>CALL_PHONE</strong>
+                      <div class="small-muted">Direct calling to Close Ones &amp; 112</div>
+                    </div>
+                    <span class="badge ok">Granted</span>
+                  </div>
+                  <div class="perm-item">
+                    <div>
+                      <strong>ACCESS_FINE_LOCATION</strong>
+                      <div class="small-muted">Live GPS coordinates &amp; Safe Walk</div>
+                    </div>
+                    <span class="badge ok">Granted</span>
+                  </div>
+                  <div class="perm-item">
+                    <div>
+                      <strong>SEND_SMS</strong>
+                      <div class="small-muted">Offline SMS fallback with Maps link</div>
+                    </div>
+                    <span class="badge ok">Granted</span>
+                  </div>
+                  <div class="perm-item">
+                    <div>
+                      <strong>RECORD_AUDIO</strong>
+                      <div class="small-muted">15-second ambient audio evidence</div>
+                    </div>
+                    <span class="badge ok">Granted</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>App &amp; Alert Settings</h3>
+                </div>
+                <label class="toggle-row">
+                  <span>Dark Mode Appearance</span>
+                  <input type="checkbox" id="setting-theme-toggle" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>Offline SMS Fallback</span>
+                  <input type="checkbox" id="setting-sms-toggle" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>15s Audio Evidence on SOS</span>
+                  <input type="checkbox" id="setting-audio-toggle" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>Voice SOS Keyword Detection</span>
+                  <input type="checkbox" id="setting-voice-sos-toggle" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>Alert &amp; Notification Sounds</span>
+                  <input type="checkbox" id="setting-sound-toggle" checked />
+                </label>
+                <div class="mt-8">
+                  <button id="btn-test-sound" type="button" class="btn outline full">Test Notification Sound</button>
+                </div>
+              </div>
+
+              <button id="btn-install-app-settings" type="button" class="btn primary full hidden">Install SAFELINK App</button>
+              <button id="btn-logout" class="btn danger full">Sign Out</button>
+            </div>
+
+            <!-- TAB 5: ALERT HISTORY -->
+            <div id="tab-history" class="tab-view">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Alert History</h3>
+                  <span class="small-muted" id="history-count-label">0 alerts</span>
+                </div>
+                <div class="history-filters" role="group" aria-label="Filter alert history">
+                  <button type="button" class="history-filter-btn active" data-history-filter="all">All</button>
+                  <button type="button" class="history-filter-btn" data-history-filter="live">Live</button>
+                  <button type="button" class="history-filter-btn" data-history-filter="test">Test</button>
+                  <button type="button" class="history-filter-btn" data-history-filter="closed">Closed</button>
+                </div>
+                <div id="alert-history-list" class="history-list mt-8"></div>
+              </div>
+            </div>
+
+            <!-- TAB 6: MOBILE ADMIN PORTAL -->
+            <div id="tab-admin" class="tab-view">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Mobile Admin Portal</h3>
+                  <span class="badge ok">Online</span>
+                </div>
+                <div class="m-kpi-grid">
+                  <div class="m-kpi-box">
+                    <span class="small-muted">Users</span>
+                    <strong id="m-kpi-users">0</strong>
+                  </div>
+                  <div class="m-kpi-box alert">
+                    <span class="small-muted">Active SOS</span>
+                    <strong id="m-kpi-active-sos">0</strong>
+                  </div>
+                  <div class="m-kpi-box">
+                    <span class="small-muted">Open Reports</span>
+                    <strong id="m-kpi-open-reports">0</strong>
+                  </div>
+                  <div class="m-kpi-box">
+                    <span class="small-muted">Helpline</span>
+                    <strong id="m-kpi-helpline">112</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Live SOS Alerts</h3>
+                  <div class="row-gap">
+                    <span class="small-muted" id="m-alerts-count">0 total</span>
+                    <button id="btn-m-admin-acoustic-alarm" type="button" class="btn danger">Acoustic Alarm</button>
+                  </div>
+                </div>
+                <div id="m-admin-alerts-list" class="history-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Feature Controls</h3>
+                </div>
+                <label class="toggle-row">
+                  <span>Shake-to-SOS</span>
+                  <input type="checkbox" data-m-flag="enable_shake_sos" />
+                </label>
+                <label class="toggle-row">
+                  <span>Fake Call Escape</span>
+                  <input type="checkbox" data-m-flag="enable_fake_call" />
+                </label>
+                <label class="toggle-row">
+                  <span>Safe Walk PIN Timer</span>
+                  <input type="checkbox" data-m-flag="enable_safe_walk" />
+                </label>
+                <div class="row-gap mt-8">
+                  <input id="m-admin-helpline-input" type="text" value="112" placeholder="Helpline (e.g. 112)" />
+                  <button id="m-btn-save-helpline" type="button" class="btn primary">Save</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>User Accounts</h3>
+                </div>
+                <input id="m-admin-user-search" type="search" placeholder="Search users by name or phone..." />
+                <div id="m-admin-users-list" class="history-list mt-8"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Incident Reports</h3>
+                </div>
+                <div id="m-admin-reports-list" class="history-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Recent Audit Log</h3>
+                </div>
+                <div id="m-admin-audit-list" class="history-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone Bottom Navigation -->
+          <nav class="phone-nav" aria-label="Mobile App Navigation">
+            <button class="nav-item active" data-tab="sos">
+              <span class="nav-icon">&#9888;</span>
+              <span>SOS</span>
+            </button>
+            <button class="nav-item" data-tab="tools">
+              <span class="nav-icon">&#128737;</span>
+              <span>Tools</span>
+            </button>
+            <button class="nav-item" data-tab="history">
+              <span class="nav-icon">&#128337;</span>
+              <span>History</span>
+            </button>
+            <button class="nav-item" data-tab="contacts">
+              <span class="nav-icon">&#128101;</span>
+              <span>Contacts</span>
+            </button>
+            <button class="nav-item hidden" data-tab="admin" id="nav-admin-btn">
+              <span class="nav-icon">&#128272;</span>
+              <span>Admin</span>
+            </button>
+            <button class="nav-item" data-tab="settings">
+              <span class="nav-icon">&#9881;</span>
+              <span>Settings</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Fake Incoming Call Fullscreen Overlay -->
+        <div id="fake-call-overlay" class="fake-call-overlay hidden">
+          <div class="fake-call-top">
+            <span class="small-muted">Incoming Voice Call</span>
+            <h2 id="fake-call-name">Dad</h2>
+            <p class="small-muted">+91 98765 43212 &middot; Mobile</p>
+          </div>
+          <div class="fake-call-avatar">D</div>
+          <div class="fake-call-actions">
+            <button id="btn-decline-fakecall" class="call-circle decline">Decline</button>
+            <button id="btn-accept-fakecall" class="call-circle accept">Answer</button>
+          </div>
+        </div>
+
+        <!-- Simulated Action Toast -->
+        <div id="phone-toast" class="phone-toast hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN CONTROL PANEL ==================== -->
+    <section class="panel-admin" aria-label="Admin Control Panel">
+      <div class="admin-container">
+        <div class="admin-header">
+          <div>
+            <h2>Admin Control Panel</h2>
+            <p class="small-muted">Role-Based Monitoring &middot; Dynamic Feature Flags &middot; Incident Reports &amp; Audit Trail</p>
+          </div>
+          <div class="admin-badge">Signed in: Ashwani Mam (Admin)</div>
+        </div>
+
+        <!-- Admin KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Registered Users</span>
+            <strong class="kpi-value" id="kpi-users">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active SOS Alerts</span>
+            <strong class="kpi-value danger-text" id="kpi-active-sos">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Open Incident Reports</span>
+            <strong class="kpi-value warn-text" id="kpi-open-reports">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">System Health</span>
+            <strong class="kpi-value ok-text">Online</strong>
+          </div>
+        </div>
+
+        <!-- Admin Feature Flags (Live synced to User App) -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3>Dynamic Feature Management (<code>admin_features</code>)</h3>
+            <span class="small-muted">Changes apply immediately to User App</span>
+          </div>
+          <div class="flags-grid">
+            <label class="flag-toggle">
+              <span>Shake-to-SOS Gesture</span>
+              <input type="checkbox" data-flag="enable_shake_sos" />
+            </label>
+            <label class="flag-toggle">
+              <span>Fake Incoming Call</span>
+              <input type="checkbox" data-flag="enable_fake_call" />
+            </label>
+            <label class="flag-toggle">
+              <span>Safe Walk Timer</span>
+              <input type="checkbox" data-flag="enable_safe_walk" />
+            </label>
+            <div class="flag-input-row">
+              <label for="admin-helpline-input">Police Helpline:</label>
+              <input id="admin-helpline-input" type="text" value="112" />
+              <button id="btn-save-helpline" class="btn primary">Update</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent SOS Alerts & Delivery Logs -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3>SOS Alerts &amp; Delivery Metadata (<code>sosAlerts</code>)</h3>
+            <button id="btn-admin-acoustic-alarm" type="button" class="btn danger">Acoustic Alarm</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alert ID</th>
+                  <th>User</th>
+                  <th>Trigger</th>
+                  <th>Status</th>
+                  <th>Location</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="admin-alerts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Registered Users -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3>User Accounts (<code>all_user_info</code>)</h3>
+            <input id="admin-user-search" type="search" placeholder="Search users..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Close Ones</th>
+                  <th>Battery</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Incident Reports & Audit Log -->
+        <div class="admin-two-col">
+          <div class="admin-card">
+            <div class="card-header">
+              <h3>Incident Reports (<code>app_reports</code>)</h3>
+            </div>
+            <div id="admin-reports-list" class="admin-list"></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="card-header">
+              <h3>Admin Audit Log (<code>auditLogs</code>)</h3>
+            </div>
+            <div id="admin-audit-list" class="admin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js?v=10"></script>
+</body>
+</html>

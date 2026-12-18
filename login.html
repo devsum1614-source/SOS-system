@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safety Shield — Login</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card-bg: rgba(17, 24, 39, 0.94);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --input-bg: rgba(15, 23, 42, 0.55);
+      --input-border: rgba(255, 255, 255, 0.16);
+      --row-border: #1e293b;
+      --role-accent: #2563eb;
+      --role-accent-hover: #1d4ed8;
+    }
+
+    [data-theme="light"] {
+      --bg: #e2e8f0;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text: #0f172a;
+      --muted: #475569;
+      --input-bg: rgba(255, 255, 255, 0.92);
+      --input-border: rgba(15, 23, 42, 0.18);
+      --row-border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .small-muted {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Native Mobile Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      height: 740px;
+      border-radius: 34px;
+      border: 6px solid #334155;
+      background: #090b0e;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    /* Top Hero Canvas */
+    .hero-canvas {
+      flex: 0 0 38%;
+      min-height: 220px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px 10px;
+      background:
+        radial-gradient(circle at 50% 55%, rgba(239, 68, 68, 0.16), transparent 65%),
+        #090b0e;
+      overflow: hidden;
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .app-screen-theme-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .readiness-pill {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .emerald-blink-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: blinkDot 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      50% { opacity: 0.45; box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+    }
+
+    .radar-shield-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+
+    .radar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(239, 68, 68, 0.65);
+      animation: radarPulse 2.5s cubic-bezier(0.15, 0.65, 0.35, 1) infinite;
+    }
+
+    .radar-ring.ring-2 {
+      animation-delay: 1.25s;
+    }
+
+    @keyframes radarPulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .radar-shield-core {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ef4444, #991b1b);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.45);
+      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      z-index: 2;
+    }
+
+    .radar-shield-wrap.locked .radar-ring {
+      animation: none;
+      opacity: 0;
+    }
+
+    .radar-shield-wrap.locked .radar-shield-core {
+      background: linear-gradient(145deg, #10b981, #047857);
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.55);
+      transform: scale(1.08);
+    }
+
+    .hero-status-caption {
+      position: relative;
+      z-index: 2;
+      margin-top: 14px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: rgba(248, 250, 252, 0.65);
+    }
+
+    /* Docked Bottom Sheet */
+    .bottom-sheet {
+      flex: 1;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px 28px 0 0;
+      padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: sheetSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+    }
+
+    .bottom-sheet.keyboard-lift {
+      transform: translateY(-16px);
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(36px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .bottom-sheet.role-user {
+      --role-accent: #2563eb;
+      --role-accent-hover: #1d4ed8;
+    }
+
+    .bottom-sheet.role-admin {
+      --role-accent: #d97706;
+      --role-accent-hover: #b45309;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.45);
+      margin: 0 auto;
+    }
+
+    .sheet-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .sheet-header p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 2-Tab Role Segmented Control */
+    .role-segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 4px;
+    }
+
+    [data-theme="light"] .role-segmented {
+      background: rgba(15, 23, 42, 0.07);
+      border-color: rgba(15, 23, 42, 0.1);
+    }
+
+    .role-pill-slider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 2);
+      border-radius: 8px;
+      background: var(--role-accent);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease;
+      z-index: 0;
+    }
+
+    .role-tab {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 4px;
+      cursor: pointer;
+    }
+
+    .role-tab.active {
+      color: #ffffff;
+    }
+
+    /* Form & Floating Inputs */
+    .glass-form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .floating-field {
+      position: relative;
+    }
+
+    .floating-field input {
+      width: 100%;
+      padding: 18px 12px 7px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .floating-field.password-field input {
+      padding-right: 40px;
+    }
+
+    .floating-field input:focus {
+      outline: none;
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    .floating-field label {
+      position: absolute;
+      left: 12px;
+      top: 13px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      pointer-events: none;
+      transition: all 0.16s ease;
+    }
+
+    .floating-field input:focus + label,
+    .floating-field input:not(:placeholder-shown) + label {
+      top: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #ef4444;
+    }
+
+    .field-error {
+      font-size: 0.72rem;
+      color: #f87171;
+      margin-top: 4px;
+      padding-left: 2px;
+      font-weight: 600;
+    }
+
+    [data-theme="light"] .field-error {
+      color: #dc2626;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 8px;
+      top: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .secondary-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+
+    .remember-me {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .remember-me input {
+      accent-color: var(--role-accent);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--role-accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .btn-role-primary {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      background: var(--role-accent);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, opacity 0.15s ease;
+    }
+
+    .btn-role-primary:hover:not(:disabled) {
+      background: var(--role-accent-hover);
+    }
+
+    .btn-role-primary:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .btn-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .auth-footer-right {
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    .send-code-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .send-code-row .floating-field {
+      flex: 1;
+    }
+
+    .btn-send-code {
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--role-accent);
+      background: transparent;
+      color: var(--role-accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-send-code:hover {
+      background: var(--role-accent);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: #020617;
+      border: 1px solid #3b82f6;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Top Hero Canvas -->
+    <div class="hero-canvas">
+      <div class="hero-grid-bg"></div>
+
+      <button id="app-theme-toggle-btn" class="app-screen-theme-btn" type="button" aria-label="Toggle Light/Dark mode">
+        <span id="app-theme-icon">&#9728;</span>
+        <span id="app-theme-label">Light</span>
+      </button>
+
+      <div class="readiness-pill">
+        <span class="emerald-blink-dot"></span>
+        <span>112 &amp; GPS Emergency Ready</span>
+      </div>
+
+      <div class="radar-shield-wrap" id="radar-shield-wrap">
+        <span class="radar-ring ring-1"></span>
+        <span class="radar-ring ring-2"></span>
+        <div class="radar-shield-core">
+          <svg id="shield-sos-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M12 8v4"></path>
+            <path d="M12 16h.01"></path>
+          </svg>
+          <svg id="shield-check-svg" class="hidden" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-status-caption" id="hero-status-caption">LIVE BEACON STANDBY</div>
+    </div>
+
+    <!-- Docked Bottom Sheet -->
+    <div class="bottom-sheet role-user" id="bottom-sheet">
+      <div class="sheet-handle"></div>
+
+      <div class="sheet-header">
+        <h2>Activate Personal Protection</h2>
+        <p>Sign in with your phone number to link SOS alerts &amp; live location.</p>
+      </div>
+
+      <!-- 2-Tab Role Switcher -->
+      <div class="role-segmented" role="tablist" aria-label="Select Portal Role">
+        <div class="role-pill-slider" id="role-pill-slider"></div>
+        <button type="button" class="role-tab active" data-role="user" role="tab" aria-selected="true">User</button>
+        <button type="button" class="role-tab" data-role="admin" role="tab" aria-selected="false">Admin</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="glass-form" novalidate>
+        <div class="floating-field">
+          <input id="login-id-input" type="tel" inputmode="tel" placeholder=" " autocomplete="username" required />
+          <label id="login-id-label" for="login-id-input">Phone Number</label>
+          <div class="field-error hidden" id="login-id-error"></div>
+        </div>
+
+        <div class="floating-field password-field">
+          <input id="login-password-input" type="password" placeholder=" " autocomplete="current-password" required />
+          <label for="login-password-input">Password</label>
+          <button type="button" id="toggle-password-vis" class="eye-toggle" aria-label="Show password">
+            <svg id="eye-icon-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="eye-icon-closed" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+          <div class="field-error hidden" id="login-pass-error"></div>
+        </div>
+
+        <div class="secondary-actions">
+          <label class="remember-me">
+            <input type="checkbox" id="remember-me-checkbox" checked />
+            <span>Remember Me</span>
+          </label>
+          <button type="button" id="btn-forgot-password" class="link-btn">Forgot Password?</button>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn-role-primary">
+          <span class="btn-spinner hidden" id="login-spinner" aria-hidden="true"></span>
+          <span id="login-btn-text">Login</span>
+        </button>
+
+        <div class="auth-footer-right">
+          <button type="button" id="btn-show-register" class="link-btn">New Register &rarr;</button>
+        </div>
+      </form>
+
+      <!-- Forgot Password View -->
+      <form id="forgot-form" class="glass-form hidden" novalidate>
+        <p class="small-muted">Enter your <strong id="forgot-id-type">Phone Number</strong> to receive a password reset OTP.</p>
+        <div class="floating-field">
+          <input id="forgot-id-input" type="tel" inputmode="tel" placeholder=" " required />
+          <label for="forgot-id-input">Phone Number</label>
+          <div class="field-error hidden" id="forgot-id-error"></div>
+        </div>
+        <button type="submit" class="btn-role-primary">Send Reset OTP</button>
+        <div class="auth-footer-right">
+          <button type="button" id="btn-back-to-login" class="link-btn">Back to Login</button>
+        </div>
+      </form>
+
+      <!-- New Register View -->
+      <form id="register-form" class="glass-form hidden" novalidate>
+        <div class="floating-field">
+          <input id="reg-name" type="text" placeholder=" " required />
+          <label for="reg-name">Full Name</label>
+          <div class="field-error hidden" id="reg-name-error"></div>
+        </div>
+
+        <div class="send-code-row">
+          <div class="floating-field">
+            <input id="reg-phone" type="tel" inputmode="tel" placeholder=" " required />
+            <label for="reg-phone">Phone Number</label>
+            <div class="field-error hidden" id="reg-phone-error"></div>
+          </div>
+          <button type="button" id="btn-reg-send-code" class="btn-send-code">Send Code</button>
+        </div>
+
+        <div class="floating-field">
+          <input id="reg-code" type="text" inputmode="numeric" maxlength="6" placeholder=" " required />
+          <label for="reg-code">Verification Code</label>
+          <div class="field-error hidden" id="reg-code-error"></div>
+        </div>
+
+        <div class="floating-field password-field">
+          <input id="reg-password" type="password" placeholder=" " required />
+          <label for="reg-password">Password</label>
+          <button type="button" id="toggle-reg-password-vis" class="eye-toggle" aria-label="Show password">
+            <svg id="reg-eye-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="reg-eye-closed" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+          <div class="field-error hidden" id="reg-pass-error"></div>
+        </div>
+
+        <button type="submit" id="reg-submit-btn" class="btn-role-primary">
+          <span class="btn-spinner hidden" id="reg-spinner" aria-hidden="true"></span>
+          <span id="reg-btn-text">Create Account</span>
+        </button>
+        <div class="auth-footer-right">
+          <button type="button" id="btn-reg-back-login" class="link-btn">Back to Login</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script>
+    (() => {
+      let currentRole = "user";
+      let currentTheme = localStorage.getItem("ws_theme") || "dark";
+
+      const ROLE_CONFIG = {
+        user: {
+          index: 0,
+          label: "Phone Number",
+          pattern: /^[0-9+\-\s]{7,16}$/,
+          errorMsg: "Enter a valid phone number (7–16 digits).",
+        },
+        admin: {
+          index: 1,
+          label: "Admin Username",
+          pattern: /^[^\s]{3,40}$/,
+          errorMsg: "Enter a valid Admin Username (at least 3 characters).",
+        },
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
+      function applyTheme(theme) {
+        currentTheme = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", currentTheme);
+        localStorage.setItem("ws_theme", currentTheme);
+        document.getElementById("app-theme-icon").innerHTML = currentTheme === "light" ? "&#9790;" : "&#9728;";
+        document.getElementById("app-theme-label").textContent = currentTheme === "light" ? "Dark" : "Light";
+      }
+
+      document.getElementById("app-theme-toggle-btn").addEventListener("click", () => {
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+
+      function setAuthView(view) {
+        document.getElementById("login-form").classList.toggle("hidden", view !== "login");
+        document.getElementById("forgot-form").classList.toggle("hidden", view !== "forgot");
+        document.getElementById("register-form").classList.toggle("hidden", view !== "register");
+      }
+
+      document.querySelectorAll(".role-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          currentRole = tab.dataset.role;
+          const cfg = ROLE_CONFIG[currentRole];
+          const sheet = document.getElementById("bottom-sheet");
+          sheet.classList.remove("role-user", "role-admin");
+          sheet.classList.add("role-" + currentRole);
+          document.getElementById("role-pill-slider").style.transform = `translateX(${cfg.index * 100}%)`;
+          document.querySelectorAll(".role-tab").forEach((t) => t.classList.toggle("active", t === tab));
+
+          const idInput = document.getElementById("login-id-input");
+          idInput.type = currentRole === "user" ? "tel" : "text";
+          idInput.inputMode = currentRole === "user" ? "tel" : "text";
+          document.getElementById("login-id-label").textContent = cfg.label;
+          document.getElementById("forgot-id-type").textContent = cfg.label;
+          document.getElementById("login-id-error").classList.add("hidden");
+          document.getElementById("login-pass-error").classList.add("hidden");
+        });
+      });
+
+      ["login-id-input", "login-password-input"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener("focus", () => document.getElementById("bottom-sheet").classList.add("keyboard-lift"));
+        el.addEventListener("blur", () => document.getElementById("bottom-sheet").classList.remove("keyboard-lift"));
+      });
+
+      document.getElementById("toggle-password-vis").addEventListener("click", () => {
+        const pw = document.getElementById("login-password-input");
+        const isHidden = pw.type === "password";
+        pw.type = isHidden ? "text" : "password";
+        document.getElementById("eye-icon-open").classList.toggle("hidden", isHidden);
+        document.getElementById("eye-icon-closed").classList.toggle("hidden", !isHidden);
+      });
+
+      document.getElementById("btn-forgot-password").addEventListener("click", () => setAuthView("forgot"));
+      document.getElementById("btn-back-to-login").addEventListener("click", () => setAuthView("login"));
+      document.getElementById("btn-show-register").addEventListener("click", () => setAuthView("register"));
+      document.getElementById("btn-reg-back-login").addEventListener("click", () => setAuthView("login"));
+
+      document.getElementById("forgot-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("forgot-id-input").value.trim();
+        const err = document.getElementById("forgot-id-error");
+        if (val.length < 4) {
+          err.textContent = "Please enter your Phone Number.";
+          err.classList.remove("hidden");
+          return;
+        }
+        err.classList.add("hidden");
+        showToast("Reset OTP sent to " + val);
+        setAuthView("login");
+      });
+
+      document.getElementById("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cfg = ROLE_CONFIG[currentRole];
+        const idVal = document.getElementById("login-id-input").value.trim();
+        const pwVal = document.getElementById("login-password-input").value;
+        const idErr = document.getElementById("login-id-error");
+        const pwErr = document.getElementById("login-pass-error");
+        idErr.classList.add("hidden");
+        pwErr.classList.add("hidden");
+
+        let invalid = false;
+        if (!cfg.pattern.test(idVal)) {
+          idErr.textContent = cfg.errorMsg;
+          idErr.classList.remove("hidden");
+          invalid = true;
+        }
+        if (pwVal.length < 4) {
+          pwErr.textContent = "Password must be at least 4 characters.";
+          pwErr.classList.remove("hidden");
+          invalid = true;
+        }
+        if (invalid) return;
+
+        const btn = document.getElementById("login-submit-btn");
+        const spinner = document.getElementById("login-spinner");
+        const btnText = document.getElementById("login-btn-text");
+        btn.disabled = true;
+        spinner.classList.remove("hidden");
+        btnText.textContent = "Logging in...";
+
+        setTimeout(() => {
+          btn.disabled = false;
+          spinner.classList.add("hidden");
+          btnText.textContent = "Login";
+
+          const wrap = document.getElementById("radar-shield-wrap");
+          wrap.classList.add("locked");
+          document.getElementById("shield-sos-svg").classList.add("hidden");
+          document.getElementById("shield-check-svg").classList.remove("hidden");
+          document.getElementById("hero-status-caption").textContent = "SHIELD LOCKED IN";
+          showToast("Login successful (" + currentRole.toUpperCase() + ")");
+        }, 450);
+      });
+
+      document.getElementById("toggle-reg-password-vis").addEventListener("click", () => {
+        const pw = document.getElementById("reg-password");
+        const isHidden = pw.type === "password";
+        pw.type = isHidden ? "text" : "password";
+        document.getElementById("reg-eye-open").classList.toggle("hidden", isHidden);
+        document.getElementById("reg-eye-closed").classList.toggle("hidden", !isHidden);
+      });
+
+      document.getElementById("btn-reg-send-code").addEventListener("click", () => {
+        const phone = document.getElementById("reg-phone").value.trim();
+        const phoneErr = document.getElementById("reg-phone-error");
+        if (!/^[0-9+\-\s]{7,16}$/.test(phone)) {
+          phoneErr.textContent = "Enter a valid phone number first.";
+          phoneErr.classList.remove("hidden");
+          return;
+        }
+        phoneErr.classList.add("hidden");
+        document.getElementById("reg-code").value = "2468";
+        showToast("Verification code (2468) sent to " + phone);
+      });
+
+      document.getElementById("register-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const code = document.getElementById("reg-code").value.trim();
+        const pw = document.getElementById("reg-password").value;
+
+        const nameErr = document.getElementById("reg-name-error");
+        const phoneErr = document.getElementById("reg-phone-error");
+        const codeErr = document.getElementById("reg-code-error");
+        const passErr = document.getElementById("reg-pass-error");
+        [nameErr, phoneErr, codeErr, passErr].forEach((el) => el.classList.add("hidden"));
+
+        let invalid = false;
+        if (name.length < 2) {
+          nameErr.textContent = "Enter your full name.";
+          nameErr.classList.remove("hidden");
+          invalid = true;
+        }
+        if (!/^[0-9+\-\s]{7,16}$/.test(phone)) {
+          phoneErr.textContent = "Enter a valid phone number (7–16 digits).";
+          phoneErr.classList.remove("hidden");
+          invalid = true;
+        }
+        if (!/^\d{4,6}$/.test(code)) {
+          codeErr.textContent = "Enter the 4–6 digit verification code.";
+          codeErr.classList.remove("hidden");
+          invalid = true;
+        }
+        if (pw.length < 4) {
+          passErr.textContent = "Password must be at least 4 characters.";
+          passErr.classList.remove("hidden");
+          invalid = true;
+        }
+        if (invalid) return;
+
+        const btn = document.getElementById("reg-submit-btn");
+        const spinner = document.getElementById("reg-spinner");
+        const btnText = document.getElementById("reg-btn-text");
+        btn.disabled = true;
+        spinner.classList.remove("hidden");
+        btnText.textContent = "Creating Account...";
+
+        setTimeout(() => {
+          btn.disabled = false;
+          spinner.classList.add("hidden");
+          btnText.textContent = "Create Account";
+
+          const wrap = document.getElementById("radar-shield-wrap");
+          wrap.classList.add("locked");
+          document.getElementById("shield-sos-svg").classList.add("hidden");
+          document.getElementById("shield-check-svg").classList.remove("hidden");
+          document.getElementById("hero-status-caption").textContent = "SHIELD LOCKED IN";
+          showToast("Account created for " + name + "!");
+        }, 450);
+      });
+
+      applyTheme(currentTheme);
+    })();
+  </script>
+</body>
+</html>
