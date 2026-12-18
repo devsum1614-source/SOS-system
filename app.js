@@ -1379,9 +1379,6 @@
     // Status bar & Header
     document.getElementById("header-user-name").textContent = user.name;
     document.getElementById("header-user-meta").textContent = `${loc.source || "GPS"} · ${features.police_helpline || "112"}`;
-    const batEl = document.getElementById("status-battery-badge");
-    batEl.textContent = `${loc.battery_level ?? 82}%`;
-    batEl.className = `mini-pill ${(loc.battery_level ?? 82) <= 10 ? "warn" : ""}`;
 
     // Map & Coords
     const lat = Number(loc.latitude || 12.9141).toFixed(4);
